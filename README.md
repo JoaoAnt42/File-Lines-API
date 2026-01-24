@@ -4,11 +4,13 @@ A Flask web service for uploading text files and retrieving random or longest li
 
 ## Features
 
-- **File Upload** — Upload and store text files
+- **Interactive Homepage** — Browse the API documentation and upload files directly from your browser at `/`
+- **File Upload** — Upload and store text files via the web interface or API
 - **Random Line** — Get a random line from any uploaded file
 - **Random Line Backwards** — Get a random line reversed
 - **Longest 100 Lines** — Get the 100 longest lines across all files
 - **Longest 20 Lines (Single File)** — Get the 20 longest lines from the latest file
+- **Content Negotiation** — Random line endpoints support `text/plain`, `application/json`, and `application/xml`
 
 ## Setup
 
@@ -83,3 +85,9 @@ curl http://127.0.0.1:5000/api/v1/longest-lines-single
   "most_frequent_letter": "o"
 }
 ```
+
+## Author
+
+Created by **João António**.
+
+Feel free to copy, modify, and use this code however you like.
