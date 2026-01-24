@@ -1,0 +1,18 @@
+[project]
+name = "challenge"
+version = "0.1.0"
+description = "Flask web service for uploading text files and retrieving random/longest lines"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "flask>=3.0.0",
+    "werkzeug>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

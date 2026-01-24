@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Lines API</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e4e4e7;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle { color: #a1a1aa; font-size: 1.1rem; }
+        section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        h2 {
+            font-size: 1.25rem;
+            color: #a78bfa;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        th { color: #a1a1aa; font-weight: 500; }
+        .method {
+            font-family: monospace;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .get { background: #065f46; color: #6ee7b7; }
+        .post { background: #1e40af; color: #93c5fd; }
+        .endpoint a {
+            font-family: monospace;
+            color: #fbbf24;
+            text-decoration: none;
+        }
+        .endpoint a:hover {
+            text-decoration: underline;
+        }
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .accept-list { list-style: none; }
+        .accept-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .accept-list li:last-child { border-bottom: none; }
+        .upload-area {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        #file-input {
+            flex: 1;
+            min-width: 200px;
+        }
+        button {
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            color: #1a1a2e;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #upload-result {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 6px;
+            display: none;
+        }
+        #upload-result.success {
+            display: block;
+            background: rgba(6, 95, 70, 0.3);
+            color: #6ee7b7;
+        }
+        #upload-result.error {
+            display: block;
+            background: rgba(153, 27, 27, 0.3);
+            color: #fca5a5;
+        }
+        footer {
+            text-align: center;
+            color: #71717a;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>File Lines API</h1>
+            <p class="subtitle">Flask web service for uploading text files and retrieving random/longest lines</p>
+        </header>
+
+        <section>
+            <h2>Endpoints</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td class="endpoint"><a href="/health">/health</a></td>
+                        <td>Health check</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td class="endpoint">/api/v1/upload</td>
+                        <td>Upload text file (form field: <code>file</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td class="endpoint"><a href="/api/v1/random-line">/api/v1/random-line</a></td>
+                        <td>Random line from any file</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td class="endpoint"><a href="/api/v1/random-line-backwards">/api/v1/random-line-backwards</a></td>
+                        <td>Random line reversed</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td class="endpoint"><a href="/api/v1/longest-lines">/api/v1/longest-lines</a></td>
+                        <td>100 longest lines (all files)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td class="endpoint"><a href="/api/v1/longest-lines-single">/api/v1/longest-lines-single</a></td>
+                        <td>20 longest lines (latest file)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Content Negotiation</h2>
+            <p style="margin-bottom: 1rem; color: #a1a1aa;">
+                <code>/api/v1/random-line</code> and <code>/api/v1/random-line-backwards</code> support:
+            </p>
+            <ul class="accept-list">
+                <li><code>Accept: text/plain</code> — line content only</li>
+                <li><code>Accept: application/json</code> — includes line_number, filename, most_frequent_letter</li>
+                <li><code>Accept: application/xml</code> — same data in XML format</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Upload File</h2>
+            <form id="upload-form" enctype="multipart/form-data">
+                <div class="upload-area">
+                    <input type="file" name="file" id="file-input" accept=".txt" required>
+                    <button type="submit">Upload</button>
+                </div>
+                <div id="upload-result"></div>
+            </form>
+        </section>
+
+        <section>
+            <h2>Quick Start</h2>
+            <ul class="accept-list">
+                <li>Upload a file: <code>curl -X POST -F "file=@test.txt" http://127.0.0.1:5000/api/v1/upload</code></li>
+                <li>Get random line: <code>curl http://127.0.0.1:5000/api/v1/random-line</code></li>
+                <li>Get longest lines: <code>curl http://127.0.0.1:5000/api/v1/longest-lines</code></li>
+            </ul>
+        </section>
+
+        <footer>
+            <p>File Lines API</p>
+        </footer>
+    </div>
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const btn = form.querySelector('button');
+            const result = document.getElementById('upload-result');
+            const formData = new FormData(form);
+
+            btn.disabled = true;
+            btn.textContent = 'Uploading...';
+            result.className = '';
+            result.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/v1/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    result.textContent = `Uploaded: ${data.filename}`;
+                    result.className = 'success';
+                    form.reset();
+                } else {
+                    result.textContent = data.error || 'Upload failed';
+                    result.className = 'error';
+                }
+            } catch (err) {
+                result.textContent = 'Network error';
+                result.className = 'error';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload';
+            }
+        });
+    </script>
+</body>
+</html>
